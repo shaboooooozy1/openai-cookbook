@@ -13,7 +13,11 @@ const allowedOrigins = (
   .split(',')
   .map((s) => s.trim());
 const io = new Server(server, {
-  cors: { origin: allowedOrigins }
+  cors: { origin: allowedOrigins },
+  // CORS only protects HTTP long-polling: browsers do not apply it to
+  // WebSocket upgrades, so also check the Origin header on every handshake.
+  allowRequest: (req, callback) =>
+    callback(null, allowedOrigins.includes(req.headers.origin))
 });
 
 io.on('connection', (socket) => {
