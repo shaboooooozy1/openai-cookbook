@@ -61,5 +61,8 @@
   "devDependencies": {
     "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
     "nodemon": "^3.1.7"
+  },
+  "overrides": {
+    "websocket-driver": "^0.8.3"
   }
 }
