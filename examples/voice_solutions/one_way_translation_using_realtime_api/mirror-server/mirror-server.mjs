@@ -16,8 +16,16 @@ const io = new Server(server, {
   cors: { origin: allowedOrigins },
   // CORS only protects HTTP long-polling: browsers do not apply it to
   // WebSocket upgrades, so also check the Origin header on every handshake.
-  allowRequest: (req, callback) =>
-    callback(null, allowedOrigins.includes(req.headers.origin))
+  allowRequest: (req, callback) => {
+    const allowed = allowedOrigins.includes(req.headers.origin);
+    if (!allowed) {
+      // Only printable ASCII reaches the log, so the header cannot inject
+      // terminal control sequences.
+      const origin = String(req.headers.origin).replace(/[^\x20-\x7e]/g, '?');
+      console.log(`Rejected origin: "${origin}"`);
+    }
+    callback(null, allowed);
+  }
 });
 
 io.on('connection', (socket) => {
